@@ -1,10 +1,12 @@
 # Macros
 #CC = gcc
-CC = icc
+CC ?= cc
 CCFLAGS = -g
 CCFLAGS += -DNDEBUG
 CCFLAGS += -O3
+ifeq ($(shell uname -m),x86_64)
 CCFLAGS += -march=core2
+endif
 #CCFLAGS += -O0
 CCFLAGS += -DNO_DPDK -DALGO_N_CORES=1 
 #CCFLAGS += -DPARALLEL_ALGO
@@ -18,7 +20,7 @@ LDFLAGS = -lm
 	$(CC) $(CCFLAGS) -c $<
 
 # Dependency rules for non-file targets
-all: test_euler_split benchmark_graph_algo benchmark_sjf test_bin_computation rdtsc microbench
+all: test_euler_split benchmark_graph_algo benchmark_sjf test_bin_computation rdtsc microbench sched_bmatch4.o
 clean:
 	rm -f test_euler_split benchmark_graph_algo benchmark_sjf test_bin_computation rdtsc microbench *.o *~
 
@@ -42,3 +44,7 @@ microbench: microbench.o
 	$(CC) $< -o $@ $(LDFLAGS)
 
 rdtsc: rdtsc.o
+	$(CC) $< -o $@ $(LDFLAGS)
+
+sched_bmatch4.o: sched_bmatch4.c sched_bmatch4.h
+	$(CC) $(CCFLAGS) -c $<
